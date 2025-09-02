@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💰 Expense Tracker</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@700;900&display=swap');
+    
+    *, *::before, *::after { 
+      box-sizing: border-box; 
+      margin: 0; 
+      padding: 0; 
+    }
+    
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(270deg, #11998e, #38ef7d, #00f260, #0575e6);
+      background-size: 600% 600%;
+      animation: gradientShift 8s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    
+    /* Navigation Bar */
+    .nav-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 15px 0;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+    
+    .nav-content {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+    }
+    
+    .nav-logo {
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 700;
+      font-size: 1.5rem;
+      color: white;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .nav-links {
+      display: flex;
+      gap: 30px;
+      align-items: center;
+    }
+    
+    .nav-link {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+      backdrop-filter: blur(10px);
+    }
+    
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      transform: translateY(-2px);
+    }
+    
+    .nav-link.active {
+      background: rgba(255, 255, 255, 0.25);
+      color: white;
+    }
+    
+    /* Main Container */
+    .main-container {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(20px);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 500px;
+      padding: 0;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15),
+                  0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+      position: relative;
+      z-index: 10;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      margin-top: 80px;
+      overflow: hidden;
+    }
+    
+    /* Header Section */
+    .header-section {
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.25) 0%, rgba(255, 255, 255, 0.1) 100%);
+      padding: 40px 40px 30px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .icon-container {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #11998e, #38ef7d);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 25px rgba(17, 153, 142, 0.3);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .icon-container::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 3s infinite;
+    }
+    
+    @keyframes shimmer {
+      0% { transform: translateX(-100%) translateY(-100%) rotate(45deg); }
+      100% { transform: translateX(100%) translateY(100%) rotate(45deg); }
+    }
+    
+    .icon-container i {
+      font-size: 32px;
+      color: white;
+      z-index: 2;
+      position: relative;
+    }
+    
+    .header-section h1 {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+    }
+    
+    .header-section .subtitle {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 0;
+    }
+    
+    /* Content Section */
+    .content-section {
+      padding: 40px;
+      background: rgba(255, 255, 255, 0.95);
+    }
+    
+    .expense-form {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    
+    .form-row {
+      display: flex;
+      gap: 12px;
+    }
+    
+    .form-row input {
+      flex: 1;
+    }
+    
+    .expense-input {
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 16px;
+      color: #2d3748;
+      font-family: 'Poppins', sans-serif;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      backdrop-filter: blur(10px);
+    }
+    
+    .expense-input:focus {
+      outline: none;
+      border-color: #11998e;
+      box-shadow: 0 0 0 3px rgba(17, 153, 142, 0.15), 0 4px 20px rgba(0, 0, 0, 0.1);
+      transform: translateY(-2px);
+      background: white;
+    }
+    
+    .expense-input::placeholder {
+      color: #a0aec0;
+    }
+    
+    .add-btn {
+      background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font-size: 16px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(17, 153, 142, 0.3);
+    }
+    
+    .add-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(17, 153, 142, 0.4);
+      background: linear-gradient(135deg, #38ef7d 0%, #11998e 100%);
+    }
+    
+    /* Stats Card */
+    .stats-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+    
+    .stats-card h3 {
+      color: #2d3748;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    
+    .total-amount {
+      font-size: 2.8rem;
+      font-weight: 700;
+      color: #11998e;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Expense List Card */
+    .expense-list-card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    }
+    
+    .expense-list-card h3 {
+      color: #2d3748;
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .expense-entries {
+      max-height: 300px;
+      overflow-y: auto;
+      padding-right: 8px;
+    }
+    
+    .expense-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border-left: 4px solid #11998e;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    .expense-item:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      background: rgba(255, 255, 255, 0.95);
+    }
+    
+    .expense-description {
+      color: #2d3748;
+      font-weight: 500;
+      flex: 1;
+    }
+    
+    .expense-date {
+      font-size: 12px;
+      color: #718096;
+      margin-top: 4px;
+    }
+    
+    .expense-amount {
+      color: #11998e;
+      font-weight: 700;
+      font-size: 16px;
+      margin-right: 12px;
+    }
+    
+    .delete-btn {
+      background: rgba(229, 62, 62, 0.1);
+      border: 1px solid rgba(229, 62, 62, 0.2);
+      color: #e53e3e;
+      cursor: pointer;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-size: 14px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .delete-btn:hover {
+      background: rgba(229, 62, 62, 0.2);
+      transform: scale(1.05);
+      box-shadow: 0 4px 15px rgba(229, 62, 62, 0.2);
+    }
+    
+    .clear-all-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #e53e3e 0%, #fc8181 100%);
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(229, 62, 62, 0.3);
+    }
+    
+    .clear-all-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(229, 62, 62, 0.4);
+    }
+    
+    .empty-state {
+      text-align: center;
+      color: #a0aec0;
+      font-style: italic;
+      padding: 40px 20px;
+      background: rgba(255, 255, 255, 0.5);
+      border-radius: 12px;
+      border: 2px dashed rgba(160, 174, 192, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    
+    .empty-state i {
+      font-size: 2.5rem;
+      margin-bottom: 16px;
+      display: block;
+      color: #cbd5e0;
+    }
+    
+    /* Success animation */
+    .success-popup {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: linear-gradient(135deg, #38a169, #68d391);
+      color: white;
+      padding: 20px 30px;
+      border-radius: 16px;
+      font-weight: 600;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(56, 161, 105, 0.3);
+      transition: transform 0.3s ease;
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    
+    .success-popup.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+    
+    /* Responsive */
+    @media (max-width: 600px) {
+      .main-container {
+        margin: 90px 10px 20px;
+        max-width: calc(100% - 20px);
+      }
+      
+      .header-section, .content-section {
+        padding: 30px 20px;
+      }
+      
+      .header-section h1 {
+        font-size: 1.8rem;
+      }
+      
+      .form-row {
+        flex-direction: column;
+        gap: 12px;
+      }
+      
+      .total-amount {
+        font-size: 2.2rem;
+      }
+      
+      .nav-links {
+        gap: 15px;
+      }
+      
+      .nav-link {
+        padding: 6px 12px;
+        font-size: 14px;
+      }
+    }
+    
+    /* Scrollbar styling */
+    .expense-entries::-webkit-scrollbar {
+      width: 6px;
+    }
+    
+    .expense-entries::-webkit-scrollbar-track {
+      background: rgba(241, 245, 249, 0.5);
+      border-radius: 3px;
+    }
+    
+    .expense-entries::-webkit-scrollbar-thumb {
+      background: #11998e;
+      border-radius: 3px;
+    }
+    
+    .expense-entries::-webkit-scrollbar-thumb:hover {
+      background: #0d7a70;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="nav-bar">
+    <div class="nav-content">
+      <a href="index.html" class="nav-logo">
+        <i class="fas fa-heart"></i>
+        Student Wellness
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="mood.html" class="nav-link">Mood</a>
+        <a href="timer.html" class="nav-link">Timer</a>
+        <a href="expense.html" class="nav-link active">Expenses</a>
+        <a href="habits.html" class="nav-link">Habits</a>
+      </div>
+    </div>
+  </nav>
+  
+  <div class="main-container">
+    <div class="header-section">
+      <div class="icon-container">
+        <i class="fas fa-wallet"></i>
+      </div>
+      <h1>Expense Tracker</h1>
+      <p class="subtitle">Manage your student budget effectively and track spending patterns</p>
+    </div>
+    
+    <div class="content-section">
+      <form class="expense-form" id="expenseForm">
+        <div class="form-row">
+          <input 
+            type="text" 
+            id="description" 
+            class="expense-input" 
+            placeholder="What did you spend on?" 
+            required>
+          <input 
+            type="number" 
+            id="amount" 
+            class="expense-input" 
+            placeholder="₹ Amount" 
+            step="0.01" 
+            min="0" 
+            required>
+        </div>
+        <button type="submit" class="add-btn">
+          <i class="fas fa-plus"></i> Add Expense
+        </button>
+      </form>
+      
+      <div class="stats-card">
+        <h3><i class="fas fa-calculator"></i> Total Expenses</h3>
+        <div class="total-amount">₹<span id="totalAmount">0.00</span></div>
+      </div>
+      
+      <div class="expense-list-card">
+        <h3>
+          <i class="fas fa-list"></i>
+          Recent Expenses
+        </h3>
+        <div class="expense-entries" id="expenseEntries">
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No expenses recorded yet. Start tracking your spending!</p>
+          </div>
+        </div>
+      </div>
+      
+      <button class="clear-all-btn" id="clearAllBtn">
+        <i class="fas fa-trash-alt"></i> Clear All Expenses
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const expenseForm = document.getElementById('expenseForm');
+    const descriptionInput = document.getElementById('description');
+    const amountInput = document.getElementById('amount');
+    const expenseEntries = document.getElementById('expenseEntries');
+    const totalAmount = document.getElementById('totalAmount');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+
+    // In-memory storage for this session
+    let expenses = [
+      {
+        id: 1,
+        description: "Coffee & Snacks",
+        amount: 150.00,
+        date: "Today, 2:30 PM",
+        timestamp: Date.now() - 3600000
+      },
+      {
+        id: 2,
+        description: "Bus Fare",
+        amount: 25.00,
+        date: "Today, 9:15 AM",
+        timestamp: Date.now() - 21600000
+      },
+      {
+        id: 3,
+        description: "Stationery",
+        amount: 280.00,
+        date: "Yesterday, 4:45 PM",
+        timestamp: Date.now() - 86400000
+      }
+    ];
+
+    function formatCurrency(amount) {
+      return amount.toFixed(2);
+    }
+
+    function formatDate() {
+      const now = new Date();
+      return now.toLocaleDateString('en-US', {
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      });
+    }
+
+    function calculateTotal() {
+      return expenses.reduce((sum, expense) => sum + expense.amount, 0);
+    }
+
+    function displayExpenses() {
+      if (expenses.length === 0) {
+        expenseEntries.innerHTML = `
+          <div class="empty-state">
+            <i class="fas fa-receipt"></i>
+            <p>No expenses recorded yet. Start tracking your spending!</p>
+          </div>
+        `;
+        totalAmount.textContent = '0.00';
+        return;
+      }
+
+      expenseEntries.innerHTML = expenses.map(expense => `
+        <div class="expense-item">
+          <div class="expense-description">
+            <div style="font-weight: 600; margin-bottom: 2px;">${expense.description}</div>
+            <div class="expense-date">${expense.date}</div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <span class="expense-amount">₹${formatCurrency(expense.amount)}</span>
+            <button class="delete-btn" onclick="deleteExpense(${expense.id})">
+              <i class="fas fa-times"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      totalAmount.textContent = formatCurrency(calculateTotal());
+    }
+
+    function showSuccessPopup(message) {
+      const popup = document.createElement('div');
+      popup.className = 'success-popup';
+      popup.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+      document.body.appendChild(popup);
+      
+      setTimeout(() => popup.classList.add('show'), 10);
+      
+      setTimeout(() => {
+        popup.classList.remove('show');
+        setTimeout(() => document.body.removeChild(popup), 300);
+      }, 2000);
+    }
+
+    // Add expense
+    expenseForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const description = descriptionInput.value.trim();
+      const amount = parseFloat(amountInput.value);
+
+      if (!description || isNaN(amount) || amount <= 0) {
+        alert('Please enter valid expense details!');
+        return;
+      }
+
+      const newExpense = {
+        id: Date.now(),
+        description: description,
+        amount: amount,
+        date: formatDate(),
+        timestamp: Date.now()
+      };
+
+      expenses.unshift(newExpense);
+      
+      if (expenses.length > 50) {
+        expenses = expenses.slice(0, 50);
+      }
+
+      displayExpenses();
+      showSuccessPopup('Expense added successfully!');
+      
+      expenseForm.reset();
+      descriptionInput.focus();
+    });
+
+    // Delete individual expense
+    window.deleteExpense = function(id) {
+      if (confirm('Delete this expense?')) {
+        expenses = expenses.filter(expense => expense.id !== id);
+        displayExpenses();
+        showSuccessPopup('Expense deleted!');
+      }
+    };
+
+    // Clear all expenses
+    clearAllBtn.addEventListener('click', function() {
+      if (confirm('Are you sure you want to clear all expenses? This action cannot be undone.')) {
+        expenses = [];
+        displayExpenses();
+        showSuccessPopup('All expenses cleared!');
+      }
+    });
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', function() {
+      displayExpenses();
+      descriptionInput.focus();
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', function(e) {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        if (descriptionInput.value.trim() && amountInput.value) {
+          expenseForm.dispatchEvent(new Event('submit'));
+        }
+      }
+    });
+  </script>
+</body>
+</html>
